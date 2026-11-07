@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 
 import com.saku.backend.dto.req.RegisterUserRequest;
 import com.saku.backend.entity.User;
+import com.saku.backend.entity.enums.UserRole;
 import com.saku.backend.repository.UserRepository;
 
 @Service 
@@ -22,9 +23,12 @@ public class UserService {
         }
 
         User user = new User();
+        PasswordService passwordService = new PasswordService();
+        
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
-        user.setRole(request.getRole());
+        user.setPassword(passwordService.hash(request.getPassword()));
+        user.setRole(UserRole.USER);
         user.setCreatedAt(java.time.LocalDateTime.now());
 
         return userRepository.save(user);

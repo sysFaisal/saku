@@ -6,11 +6,16 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import com.saku.backend.entity.enums.UserRole;
+
 @Entity
-@Table(name = "user")
+@Table(name = "\"user\"")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -31,10 +36,9 @@ public class User {
     @Size(max = 255)
     private String email;
 
-    /** unrecognised type USER_ROLE — mapped as String, adjust as needed */
-    @Column(name = "role", nullable = false)
-    @NotNull
-    private String role;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private UserRole role;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;

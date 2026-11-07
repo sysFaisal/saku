@@ -9,6 +9,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import com.saku.backend.entity.enums.TransactionType;
+
 @Entity
 @Table(name = "transaction")
 @Getter
@@ -26,10 +28,9 @@ public class Transaction {
     @NotNull
     private MonthlyWallet monthlyWallet;
 
-    /** unrecognised type TRANSACTION_TYPE — mapped as String, adjust as needed */
     @Column(name = "type", nullable = false)
     @NotNull
-    private String type;
+    private TransactionType type;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "income_source_id")

@@ -1,5 +1,7 @@
 package com.saku.backend.entity;
 
+import com.saku.backend.entity.enums.IconCategory;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -27,5 +29,5 @@ public class Icon {
     /** unrecognised type ICON_CATEGORY — mapped as String, adjust as needed */
     @Column(name = "category", nullable = false)
     @NotNull
-    private String category;
+    private IconCategory category;
 }

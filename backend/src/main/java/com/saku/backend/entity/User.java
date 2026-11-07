@@ -42,4 +42,9 @@ public class User {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "password_hash", nullable = false)
+    @NotNull
+    @Size(max = 255)
+    private String password;
 }

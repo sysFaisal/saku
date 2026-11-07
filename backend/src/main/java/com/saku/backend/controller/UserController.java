@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.saku.backend.dto.req.LoginUserRequest;
 import com.saku.backend.dto.req.RegisterUserRequest;
 import com.saku.backend.dto.res.WebResponse;
 import com.saku.backend.service.UserService;
@@ -19,13 +20,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 
 @RestController 
-@RequestMapping("/api/v1/user")
+@RequestMapping("/api/v1/auth")
 public class UserController {
 
     @Autowired 
     private UserService userService;
 
-    @PostMapping // Tanpa slash (/) agar mapping-nya bersih di /api/v1/users
+    @PostMapping("/register")
     public ResponseEntity<WebResponse<Boolean>> createUser(@Valid @RequestBody RegisterUserRequest request) { // <--- Tambahkan @Valid di sini!
         
         userService.createUser(request);
@@ -40,4 +41,27 @@ public class UserController {
             .status(HttpStatus.CREATED.value())
             .body(response);
     }
+
+    @PostMapping("/login")
+    public ResponseEntity<WebResponse<Boolean>> loginUser(@Valid @RequestBody LoginUserRequest request) {
+        
+        if (userService.loginUser(request)) {
+            WebResponse<Boolean> response = new WebResponse<>(
+                HttpStatus.BAD_REQUEST.value(),
+                "Gagal Login",
+                false
+            );
+        }
+
+        WebResponse<Boolean> response = new WebResponse<>(
+            HttpStatus.ACCEPTED.value(),
+            "Gagal Login",
+            true
+        );
+
+        return ResponseEntity.status(HttpStatus.ACCEPTED.value()).body(response);
+        
+        
+    }
+    
 }

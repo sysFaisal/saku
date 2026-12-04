@@ -1,8 +1,12 @@
 package com.saku.backend.service;
 
+import org.springframework.stereotype.Service;
+
 import de.mkammerer.argon2.Argon2;
 import de.mkammerer.argon2.Argon2Factory;
 
+//Tambahan @service untuk menandai kelas ini sebagai service di Spring Boot
+@Service 
 public class PasswordService {
     
     private final Argon2 argon2 = Argon2Factory.create(Argon2Factory.Argon2Types.ARGON2id, 32, 64);

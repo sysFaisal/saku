@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS "user" (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   username character varying(70) NOT NULL,
   email character varying(255) NOT NULL,
+  password_hash character varying(255) NOT NULL,
   role user_role NOT NULL,
   created_at timestamp without time zone NOT NULL DEFAULT now(),
   CONSTRAINT unique_username UNIQUE (username),

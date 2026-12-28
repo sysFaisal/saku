@@ -27,6 +27,7 @@ public class Icon {
     private String name;
 
     /** unrecognised type ICON_CATEGORY — mapped as String, adjust as needed */
+    @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false)
     @NotNull
     private IconCategory category;

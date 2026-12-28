@@ -28,6 +28,7 @@ public class Transaction {
     @NotNull
     private MonthlyWallet monthlyWallet;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)
     @NotNull
     private TransactionType type;

@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -17,24 +18,7 @@ import com.saku.backend.entity.Transaction;
 import com.saku.backend.entity.enums.TransactionType;
 
 @Repository
-public interface TransactionRepository extends JpaRepository<Transaction, UUID> {
-
-    @Query("""
-            SELECT t FROM Transaction t
-            WHERE t.monthlyWallet.wallet.user.id = :userId
-              AND (:monthlyWalletId IS NULL OR t.monthlyWallet.id = :monthlyWalletId)
-              AND (:type IS NULL OR t.type = :type)
-              AND (:from IS NULL OR t.occurredAt >= :from)
-              AND (:to IS NULL OR t.occurredAt <= :to)
-            ORDER BY t.occurredAt DESC, t.createdAt DESC
-            """)
-    Page<Transaction> findAllFiltered(
-            @Param("userId") UUID userId,
-            @Param("monthlyWalletId") UUID monthlyWalletId,
-            @Param("type") TransactionType type,
-            @Param("from") LocalDateTime from,
-            @Param("to") LocalDateTime to,
-            Pageable pageable);
+public interface TransactionRepository extends JpaRepository<Transaction, UUID>, JpaSpecificationExecutor<Transaction> {
 
     @Query("""
             SELECT t FROM Transaction t

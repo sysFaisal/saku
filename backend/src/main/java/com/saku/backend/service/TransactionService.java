@@ -2,10 +2,14 @@ package com.saku.backend.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +22,8 @@ import com.saku.backend.entity.IncomeSource;
 import com.saku.backend.entity.MonthlyWallet;
 import com.saku.backend.entity.Transaction;
 import com.saku.backend.entity.enums.TransactionType;
+
+import jakarta.persistence.criteria.Predicate;
 import com.saku.backend.exception.BadRequestException;
 import com.saku.backend.exception.NotFoundException;
 import com.saku.backend.repository.ExpenseSourceRepository;
@@ -66,14 +72,9 @@ public class TransactionService {
             walletService.getOwnedMonthlyWallet(userId, monthlyWalletId);
         }
 
-        Page<Transaction> result = transactionRepository.findAllFiltered(
-                userId,
-                monthlyWalletId,
-                type,
-                from,
-                to,
-                PageRequest.of(page, limit)
-        );
+        Page<Transaction> result = transactionRepository.findAll(
+                transactionFilter(userId, monthlyWalletId, type, from, to),
+                PageRequest.of(page, limit, Sort.by(Sort.Direction.DESC, "occurredAt", "createdAt")));
 
         return new PagedResponse<>(
                 result.getContent().stream().map(this::toResponse).toList(),
@@ -179,6 +180,31 @@ public class TransactionService {
             expenseSourceRepository.save(expenseSource);
         }
         monthlyWalletRepository.save(monthlyWallet);
+    }
+
+    private Specification<Transaction> transactionFilter(
+            UUID userId,
+            UUID monthlyWalletId,
+            TransactionType type,
+            LocalDateTime from,
+            LocalDateTime to) {
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.equal(root.get("monthlyWallet").get("wallet").get("user").get("id"), userId));
+            if (monthlyWalletId != null) {
+                predicates.add(cb.equal(root.get("monthlyWallet").get("id"), monthlyWalletId));
+            }
+            if (type != null) {
+                predicates.add(cb.equal(root.get("type"), type));
+            }
+            if (from != null) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("occurredAt"), from));
+            }
+            if (to != null) {
+                predicates.add(cb.lessThanOrEqualTo(root.get("occurredAt"), to));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
     }
 
     private IncomeSource findOwnedIncomeSource(UUID incomeSourceId, UUID monthlyWalletId) {

@@ -2,7 +2,6 @@ package com.saku.backend.controller;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -14,23 +13,28 @@ import com.saku.backend.dto.req.LoginUserRequest;
 import com.saku.backend.dto.req.RegisterUserRequest;
 import com.saku.backend.dto.res.AuthResponse;
 import com.saku.backend.dto.res.WebResponse;
+import com.saku.backend.security.AuthCookieFactory;
 import com.saku.backend.service.RefreshTokenService;
 import com.saku.backend.service.UserService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/auth")
 public class UserController {
 
-    private static final String REFRESH_COOKIE_NAME = "refresh_token";
-
     private final UserService userService;
     private final RefreshTokenService refreshTokenService;
+    private final AuthCookieFactory cookieFactory;
 
-    public UserController(UserService userService, RefreshTokenService refreshTokenService) {
+    public UserController(
+            UserService userService,
+            RefreshTokenService refreshTokenService,
+            AuthCookieFactory cookieFactory) {
         this.userService = userService;
         this.refreshTokenService = refreshTokenService;
+        this.cookieFactory = cookieFactory;
     }
 
     @PostMapping("/register")
@@ -48,10 +52,6 @@ public class UserController {
     @PostMapping("/login")
     public ResponseEntity<WebResponse<AuthResponse>> loginUser(@Valid @RequestBody LoginUserRequest request) {
         UserService.AuthTokens tokens = userService.loginUser(request);
-        ResponseCookie cookie = buildRefreshCookie(
-                tokens.rawRefreshToken(),
-                refreshTokenService.getRefreshExpirationSeconds()
-        );
 
         WebResponse<AuthResponse> response = new WebResponse<>(
                 HttpStatus.OK.value(),
@@ -59,18 +59,20 @@ public class UserController {
                 tokens.authResponse()
         );
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .header(HttpHeaders.SET_COOKIE,
+                        cookieFactory.refreshCookie(tokens.rawRefreshToken(),
+                                refreshTokenService.getRefreshExpirationSeconds()).toString())
+                .header(HttpHeaders.SET_COOKIE, cookieFactory.csrfCookie().toString())
                 .body(response);
     }
 
     @PostMapping("/refresh")
     public ResponseEntity<WebResponse<AuthResponse>> refresh(
-            @CookieValue(name = REFRESH_COOKIE_NAME, required = false) String refreshToken) {
+            @CookieValue(name = AuthCookieFactory.REFRESH_COOKIE_NAME, required = false) String refreshToken,
+            HttpServletRequest request) {
+        cookieFactory.assertCsrf(request);
+
         UserService.AuthTokens tokens = userService.refreshSession(refreshToken);
-        ResponseCookie cookie = buildRefreshCookie(
-                tokens.rawRefreshToken(),
-                refreshTokenService.getRefreshExpirationSeconds()
-        );
 
         WebResponse<AuthResponse> response = new WebResponse<>(
                 HttpStatus.OK.value(),
@@ -78,15 +80,21 @@ public class UserController {
                 tokens.authResponse()
         );
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .header(HttpHeaders.SET_COOKIE,
+                        cookieFactory.refreshCookie(tokens.rawRefreshToken(),
+                                refreshTokenService.getRefreshExpirationSeconds()).toString())
+                .header(HttpHeaders.SET_COOKIE, cookieFactory.csrfCookie().toString())
                 .body(response);
     }
 
     @PostMapping("/logout")
     public ResponseEntity<WebResponse<Boolean>> logout(
-            @CookieValue(name = REFRESH_COOKIE_NAME, required = false) String refreshToken) {
-        userService.logout(refreshToken);
-        ResponseCookie clearCookie = buildRefreshCookie("", 0);
+            @CookieValue(name = AuthCookieFactory.REFRESH_COOKIE_NAME, required = false) String refreshToken,
+            HttpServletRequest request) {
+        if (refreshToken != null && !refreshToken.isBlank()) {
+            cookieFactory.assertCsrf(request);
+            userService.logout(refreshToken);
+        }
 
         WebResponse<Boolean> response = new WebResponse<>(
                 HttpStatus.OK.value(),
@@ -94,16 +102,9 @@ public class UserController {
                 true
         );
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, clearCookie.toString())
+                // max-age 0 menghapus kedua cookie di browser
+                .header(HttpHeaders.SET_COOKIE, cookieFactory.refreshCookie("", 0).toString())
+                .header(HttpHeaders.SET_COOKIE, cookieFactory.clearCsrfCookie().toString())
                 .body(response);
-    }
-
-    private ResponseCookie buildRefreshCookie(String value, long maxAgeSeconds) {
-        return ResponseCookie.from(REFRESH_COOKIE_NAME, value)
-                .httpOnly(true)
-                .path("/api/v1/auth")
-                .sameSite("Lax")
-                .maxAge(maxAgeSeconds)
-                .build();
     }
 }

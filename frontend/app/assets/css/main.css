@@ -1,18 +1,215 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
-@theme static {
-  --font-sans: 'Public Sans', sans-serif;
+/* ============================================================
+   Saku — token sistem
+   Palet hangat "ledger": kertas, emerald dalam, aksen amber.
+   Font display serif untuk angka besar & judul (rasa editorial).
+   ============================================================ */
 
-  --color-green-50: #EFFDF5;
-  --color-green-100: #D9FBE8;
-  --color-green-200: #B3F5D1;
-  --color-green-300: #75EDAE;
-  --color-green-400: #00DC82;
-  --color-green-500: #00C16A;
-  --color-green-600: #00A155;
-  --color-green-700: #007F45;
-  --color-green-800: #016538;
-  --color-green-900: #0A5331;
-  --color-green-950: #052E16;
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+}
+
+/* ---------- Palet light (token Nuxt UI) ---------- */
+:root {
+  --ui-radius: 0.875rem;
+
+  --ui-bg: #f5f4ee;
+  --ui-bg-elevated: #ffffff;
+  --ui-bg-muted: #edebe2;
+  --ui-bg-accented: #e3eee7;
+  --ui-bg-inverted: #20241f;
+
+  --ui-border: #e6e4d9;
+  --ui-border-muted: #eeece3;
+  --ui-border-accented: #cbd8cf;
+  --ui-border-inverted: #f5f4ee;
+
+  --ui-text: #23261f;
+  --ui-text-muted: #72766b;
+  --ui-text-dimmed: #9ea193;
+  --ui-text-highlighted: #15170f;
+  --ui-text-toned: #464a40;
+  --ui-text-inverted: #f5f4ee;
+
+  /* Emerald (primary / success) */
+  --ui-primary: #12715a;
+  --ui-primary-50: #ecf4f0;
+  --ui-primary-100: #d4e7de;
+  --ui-primary-200: #abcfbe;
+  --ui-primary-300: #7cb59d;
+  --ui-primary-400: #4a9879;
+  --ui-primary-500: #12715a;
+  --ui-primary-600: #106550;
+  --ui-primary-700: #0e5241;
+  --ui-primary-800: #0b4031;
+  --ui-primary-900: #083124;
+  --ui-primary-950: #052017;
+  --ui-success: #12715a;
+  --ui-success-500: #12715a;
+
+  /* Amber (secondary / warning) */
+  --ui-secondary: #b9762a;
+  --ui-secondary-50: #faf1e6;
+  --ui-secondary-100: #f3e0c5;
+  --ui-secondary-200: #e9c78e;
+  --ui-secondary-300: #dcaa58;
+  --ui-secondary-400: #cf8f33;
+  --ui-secondary-500: #b9762a;
+  --ui-secondary-600: #9c5f22;
+  --ui-secondary-700: #7b4b1d;
+  --ui-secondary-800: #5c3919;
+  --ui-secondary-900: #452b13;
+  --ui-secondary-950: #2b1d0b;
+  --ui-warning: #b9762a;
+  --ui-warning-500: #b9762a;
+
+  /* Brick (error) */
+  --ui-error: #bc4130;
+  --ui-error-50: #fbedea;
+  --ui-error-100: #f6d8d2;
+  --ui-error-200: #ecb1a7;
+  --ui-error-300: #de8273;
+  --ui-error-400: #ce5544;
+  --ui-error-500: #bc4130;
+  --ui-error-600: #9e3628;
+  --ui-error-700: #7d2c20;
+  --ui-error-800: #5c241b;
+  --ui-error-900: #451d15;
+  --ui-error-950: #2c130d;
+
+  /* Muted blue (info) */
+  --ui-info: #33708c;
+  --ui-info-50: #ecf2f6;
+  --ui-info-100: #d2e2ec;
+  --ui-info-200: #a8c8db;
+  --ui-info-300: #7aa9c6;
+  --ui-info-400: #4c8aac;
+  --ui-info-500: #33708c;
+  --ui-info-600: #2b607a;
+  --ui-info-700: #234e63;
+  --ui-info-800: #1b3d4d;
+  --ui-info-900: #142e39;
+  --ui-info-950: #0c1e26;
+}
+
+/* ---------- Palet dark ---------- */
+[data-color-mode="dark"] {
+  --ui-bg: #14160f;
+  --ui-bg-elevated: #1d201a;
+  --ui-bg-muted: #262a22;
+  --ui-bg-accented: #1b2b23;
+  --ui-bg-inverted: #f5f4ee;
+
+  --ui-border: #2c3027;
+  --ui-border-muted: #242820;
+  --ui-border-accented: #3a4a3f;
+  --ui-border-inverted: #14160f;
+
+  --ui-text: #edece4;
+  --ui-text-muted: #9a9e92;
+  --ui-text-dimmed: #70746a;
+  --ui-text-highlighted: #f5f4ee;
+  --ui-text-toned: #c6c9bd;
+  --ui-text-inverted: #14160f;
+
+  --ui-primary: #4a9879;
+  --ui-primary-500: #4a9879;
+  --ui-secondary: #dcaa58;
+  --ui-secondary-500: #dcaa58;
+  --ui-error: #ce5544;
+  --ui-error-500: #ce5544;
+  --ui-info: #4c8aac;
+  --ui-info-500: #4c8aac;
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv05", "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--ui-primary) 22%, transparent);
+    color: var(--ui-text);
+  }
+  /* Angka uang rapi (tabular) */
+  .money {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* ---------- Komponen / utilitas kustom ---------- */
+@layer components {
+  /* Kartu: permukaan, tepi hangat, angkat saat hover */
+  .card {
+    border: 1px solid var(--ui-border);
+    background: var(--ui-bg-elevated);
+    border-radius: var(--radius-lg);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px -16px rgb(28 36 31 / 0.28);
+    border-color: var(--ui-border-accented);
+  }
+
+  /* Panel hero emerald dengan sheen halus */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    color: var(--ui-text-inverted);
+    background:
+      radial-gradient(120% 90% at 88% -12%, rgb(255 255 255 / 0.16) 0%, transparent 55%),
+      linear-gradient(140deg, #0e5241 0%, #12715a 52%, #1a8066 100%);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+      repeating-linear-gradient(115deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 26px);
+    pointer-events: none;
+    mix-blend-mode: overlay;
+    opacity: 0.5;
+  }
+
+  /* Ikon kategori: chip lembut berwarna */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 0.7rem;
+  }
+}
+
+/* ---------- Gerak: entrance sekali di load + reduced-motion ---------- */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+.rise {
+  opacity: 0;
+  animation: riseIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.rise-1 { animation-delay: 0.05s; }
+.rise-2 { animation-delay: 0.14s; }
+.rise-3 { animation-delay: 0.23s; }
+.rise-4 { animation-delay: 0.32s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; opacity: 1; }
+  .card-hover:hover { transform: none; }
+  .lift, .card { transition: none; }
 }

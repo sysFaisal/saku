@@ -18,6 +18,7 @@ const categoryId = ref('')
 const walletId = ref('')
 const note = ref('')
 const date = ref(todayISO())
+const error = ref('')
 
 watch(() => props.open, (open) => {
   if (!open) return
@@ -28,15 +29,18 @@ watch(() => props.open, (open) => {
   walletId.value = t?.walletId ?? state.value.wallets[0]?.id ?? ''
   note.value = t?.note ?? ''
   date.value = t?.date ?? todayISO()
+  error.value = ''
 })
 
 const expenseCategories = computed(() => state.value.categories.filter(c => c.type === 'expense'))
 const incomeCategories = computed(() => state.value.categories.filter(c => c.type === 'income'))
-const categories = computed(() => (type.value === 'expense' ? expenseCategories : incomeCategories))
+const categories = computed(() => (type.value === 'expense' ? expenseCategories.value : incomeCategories.value))
 
-watch(type, () => {
+function setType(value: 'expense' | 'income') {
+  if (type.value === value) return
+  type.value = value
   categoryId.value = categories.value[0]?.id ?? ''
-})
+}
 
 const categoryItems = computed(() =>
   categories.value.map(c => ({ label: c.name, value: c.id, icon: c.icon }))
@@ -47,7 +51,14 @@ const walletItems = computed(() =>
 
 function submit() {
   const value = Number(amount.value)
-  if (!value || value <= 0 || !categoryId.value || !walletId.value) return
+  if (!value || value <= 0 || !categoryId.value || !walletId.value) {
+    error.value = 'Lengkapi jumlah, kategori, dan dompet.'
+    return
+  }
+  if (!date.value) {
+    error.value = 'Tanggal wajib diisi.'
+    return
+  }
   const payload = {
     type: type.value,
     amount: value,
@@ -78,7 +89,7 @@ function submit() {
             type="button"
             class="rounded-lg py-2 text-sm font-medium transition-colors"
             :class="type === t ? 'bg-primary text-inverted' : 'text-muted hover:text-default'"
-            @click="type = t"
+            @click="setType(t)"
           >
             {{ t === 'expense' ? 'Pengeluaran' : 'Pemasukan' }}
           </button>
@@ -113,6 +124,8 @@ function submit() {
             <UInput v-model="note" placeholder="opsional" class="w-full" />
           </UFormField>
         </div>
+
+        <p v-if="error" class="text-sm text-error">{{ error }}</p>
 
         <div class="flex justify-end gap-2 mt-2">
           <UButton color="neutral" variant="ghost" label="Batal" @click="emit('update:open', false)" />

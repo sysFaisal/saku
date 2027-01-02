@@ -42,6 +42,11 @@ const recent = computed(() =>
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 5)
 )
+
+function openEdit(t: Transaction) {
+  editing.value = t
+  modalOpen.value = true
+}
 </script>
 
 <template>
@@ -82,7 +87,7 @@ const recent = computed(() =>
           <h2 class="font-display text-xl tracking-tight">Transaksi terbaru</h2>
           <UButton to="/transactions" label="Lihat semua" variant="link" trailing-icon="i-lucide-arrow-right" />
         </div>
-        <TransactionList :transactions="recent" />
+        <TransactionList :transactions="recent" @edit="openEdit" />
       </section>
 
       <div class="flex flex-col gap-8">
@@ -103,7 +108,7 @@ const recent = computed(() =>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between text-sm mb-1.5">
                   <span class="font-medium truncate">{{ b.cat?.name }}</span>
-                  <span class="money text-xs text-muted">{{ formatCompact(b.spent) }}/{{ formatCompact(b.limit) }}</span>
+                  <span class="money text-xs text-muted">{{ state.privateMode ? '••••' : `${formatCompact(b.spent)}/${formatCompact(b.limit)}` }}</span>
                 </div>
                 <UProgress
                   :model-value="b.pct"

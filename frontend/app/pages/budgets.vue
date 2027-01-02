@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { state, setBudget } = useFinance()
+const { state, setBudget, money } = useFinance()
 
 const monthTx = computed(() =>
   state.value.transactions.filter(t => t.type === 'expense' && monthKey(t.date) === currentMonthKey())
@@ -7,7 +7,7 @@ const monthTx = computed(() =>
 
 const cards = computed(() =>
   state.value.categories
-    .filter(c => c.type === 'expense')
+    .filter(c => c.type === 'expense' && c.id !== 'cat-savings')
     .map((cat) => {
       const budget = state.value.budgets.find(b => b.categoryId === cat.id)
       const spent = monthTx.value
@@ -34,7 +34,7 @@ function startEdit(categoryId: string, currentLimit: number) {
 }
 function saveEdit() {
   if (!editing.value) return
-  setBudget(editing.value.categoryId, Math.max(0, Number(editingValue.value)))
+  setBudget(editing.value.categoryId, Math.max(0, Number(editValue.value)))
   editing.value = null
 }
 </script>
@@ -82,10 +82,10 @@ function saveEdit() {
           />
           <p class="money text-xs text-muted mt-2">
             <template v-if="c.hasBudget">
-              {{ formatIDR(c.spent) }} dari {{ formatIDR(c.limit) }}
+              {{ money(c.spent) }} dari {{ money(c.limit) }}
             </template>
             <template v-else>
-              Terpakai {{ formatIDR(c.spent) }} bulan ini
+              Terpakai {{ money(c.spent) }} bulan ini
             </template>
           </p>
 

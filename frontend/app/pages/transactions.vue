@@ -12,7 +12,7 @@ const categoryFilter = ref('all')
 const monthFilter = ref(currentMonthKey())
 
 const monthItems = computed(() => {
-  const keys = [...new Set(state.value.transactions.map(t => monthKey(t.date)))].sort().reverse()
+  const keys = [...new Set([currentMonthKey(), ...state.value.transactions.map(t => monthKey(t.date))])].sort().reverse()
   return [
     { label: 'Semua bulan', value: 'all' },
     ...keys.map(k => ({ label: new Date(`${k}-01`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }), value: k }))

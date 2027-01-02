@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { state, addGoal, depositGoal, deleteGoal } = useFinance()
+const { state, addGoal, depositGoal, deleteGoal, money } = useFinance()
 
 const showForm = ref(false)
 const name = ref('')
@@ -9,6 +9,11 @@ const deadline = ref('')
 
 const depositFor = ref<string | null>(null)
 const depositAmount = ref(0)
+const depositWallet = ref('')
+
+const walletItems = computed(() =>
+  state.value.wallets.map(w => ({ label: w.name, value: w.id, icon: w.icon }))
+)
 
 function submitGoal() {
   const t = Number(target.value)
@@ -29,9 +34,10 @@ function submitGoal() {
 
 function submitDeposit(id: string) {
   const amount = Number(depositAmount.value)
-  if (amount > 0) depositGoal(id, amount)
+  if (amount > 0 && depositWallet.value) depositGoal(id, amount, depositWallet.value)
   depositFor.value = null
   depositAmount.value = 0
+  depositWallet.value = ''
 }
 
 const iconOptions = [
@@ -113,7 +119,7 @@ const iconOptions = [
               </div>
             </div>
             <UDropdownMenu :items="[
-              { label: 'Tambah dana', icon: 'i-lucide-plus', onSelect: () => { depositFor = g.id; depositAmount = 0 } },
+              { label: 'Tambah dana', icon: 'i-lucide-plus', onSelect: () => { depositFor = g.id; depositAmount = 0; depositWallet = state.wallets[0]?.id ?? '' } },
               { label: 'Hapus', icon: 'i-lucide-trash-2', color: 'error', onSelect: () => deleteGoal(g.id) }
             ]">
               <UButton icon="i-lucide-ellipsis-vertical" color="neutral" variant="ghost" aria-label="Menu tujuan" />
@@ -122,13 +128,16 @@ const iconOptions = [
 
           <UProgress :model-value="Math.round((g.saved / g.target) * 100)" size="sm" />
           <div class="money flex justify-between text-xs text-muted mt-2">
-            <span>{{ formatIDR(g.saved) }}</span>
-            <span>{{ formatIDR(g.target) }}</span>
+            <span>{{ money(g.saved) }}</span>
+            <span>{{ money(g.target) }}</span>
           </div>
 
-          <div v-if="depositFor === g.id" class="flex gap-2 mt-3">
-            <UInputNumber v-model="depositAmount" :min="0" :step="100_000" class="flex-1" placeholder="Nominal" />
-            <UButton label="Tambah" @click="submitDeposit(g.id)" />
+          <div v-if="depositFor === g.id" class="flex flex-col gap-2 mt-3">
+            <div class="flex gap-2">
+              <UInputNumber v-model="depositAmount" :min="0" :step="100_000" class="flex-1" placeholder="Nominal" />
+              <UButton label="Tambah" @click="submitDeposit(g.id)" />
+            </div>
+            <USelect v-model="depositWallet" :items="walletItems" class="w-full" placeholder="Dompet" />
           </div>
         </div>
       </div>

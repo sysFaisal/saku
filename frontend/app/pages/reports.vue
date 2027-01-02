@@ -126,12 +126,12 @@ const walletTotals = computed(() =>
               <div
                 class="flex-1 bg-primary/80 rounded-t-sm min-h-[2px] transition-all"
                 :style="{ height: ((m.income / maxTrend) * 100) + '%' }"
-                :title="'Masuk ' + formatIDR(m.income)"
+                :title="state.privateMode ? 'Masuk ••••' : 'Masuk ' + formatIDR(m.income)"
               />
               <div
                 class="flex-1 bg-error/70 rounded-t-sm min-h-[2px] transition-all"
                 :style="{ height: ((m.expense / maxTrend) * 100) + '%' }"
-                :title="'Keluar ' + formatIDR(m.expense)"
+                :title="state.privateMode ? 'Keluar ••••' : 'Keluar ' + formatIDR(m.expense)"
               />
             </div>
             <span class="text-[10px] text-muted">{{ m.label }}</span>
